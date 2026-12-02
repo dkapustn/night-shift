@@ -26,7 +26,7 @@ if [[ $1 == video ]]; then
   for lang in ru en; do
     ffmpeg -loglevel error -y -i $TR/trailer-$lang.mp4 -c:v libx264 -preset slow -crf 25 -maxrate 4M -bufsize 8M -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k public/video/trailer-$lang.mp4
     cp $TR/trailer-$lang-phone.mp4 public/video/trailer-$lang-720.mp4
-    ffmpeg -loglevel error -y -ss 9 -i $TR/trailer-$lang.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 4 public/video/poster-$lang.jpg
+    ffmpeg -loglevel error -y -ss 29 -i $TR/trailer-$lang.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 4 public/video/poster-$lang.jpg
   done
 fi
 ls -la $out | wc -l; du -sh public/img public/video
