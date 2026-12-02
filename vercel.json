@@ -25,6 +25,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nightshift-horror.vercel.app"
+        }
+      ],
+      "destination": "https://nightshift-horror.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
