@@ -5,7 +5,7 @@
 браузера, `?lang=ru|en`, кнопка в шапке). Прокрутка = смена: часы в шапке идут с 22:00 до 06:00, лампы гаснут,
 внизу у скачивания горит табличка «Выход».
 Репозиторий `dkapustn/night-shift` (открытый: в нём же релизы со сборками игры, код игры живёт в закрытом
-`dkapustn/NightShift`). Ветка `main`, Vercel собирает сам, адрес https://nightshift-horror.com (домен куплен 02.12.2026, старый nightshift-horror.vercel.app тоже работает).
+`dkapustn/NightShift`). Ветка `main`, Vercel собирает сам, адрес https://nightshift-horror.com (домен куплен 02.12.2026; старый nightshift-horror.vercel.app перекидывает на него навсегда, правило в vercel.json).
 
 ## Где что
 - `public/` — весь сайт без сборки: `index.html`, `style.css`, `app.js` (тексты обоих языков в `T`, адрес itch.io в `ITCH`).
