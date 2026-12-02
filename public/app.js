@@ -104,6 +104,19 @@ if (os === 'win') { $('#heroDl').href = WIN_ZIP; $('#dlWin').classList.add('me')
 if (os === 'mac') { $('#heroDl').href = MAC_ZIP; $('#dlMac').classList.add('me'); }
 if (ITCH) { const a = $('#itch'); a.href = ITCH; a.hidden = false; }
 
+// посещения и клики «Скачать» для Пульта (api/hit.js): ни IP, ни cookie не хранятся; ?me — свои заходы не считать, ?me=0 — снова считать
+if (params.has('me')) params.get('me') === '0' ? localStorage.removeItem('ns-me') : localStorage.setItem('ns-me', '1');
+function hit(k, a) {
+  if (localStorage.getItem('ns-me') || navigator.webdriver) return;
+  const body = JSON.stringify({ k, a, l: lang, r: document.referrer, s: params.get('utm_source') || params.get('ref') || '' });
+  try { navigator.sendBeacon('/api/hit', body) || fetch('/api/hit', { method: 'POST', body, keepalive: true }); } catch {}
+}
+hit('v');
+$('#dlWin').addEventListener('click', () => hit('d', 'win'));
+$('#dlMac').addEventListener('click', () => hit('d', 'mac'));
+$('#heroDl').addEventListener('click', () => { if (/\.zip$/.test($('#heroDl').href)) hit('d', os); });
+$('#itch').addEventListener('click', () => hit('i'));
+
 // часы смены и лампы: прокрутка = ночь с 22:00 до 06:00
 const lamps = [...document.querySelectorAll('.lamps i')];
 function clock() {
