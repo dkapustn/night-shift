@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Shift: privacy</title>
+<meta name="theme-color" content="#060708">
+<link rel="canonical" href="https://nightshift-horror.com/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=IBM+Plex+Mono:wght@400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#060708; --tx:#d7dbe1; --mut:#7d848e; --line:#1b1f25; --exit:#27f08a; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--tx); font:16px/1.65 'Inter',system-ui,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:clamp(28px,7vw,80px) clamp(20px,5vw,40px) 80px; }
+  a { color:var(--exit) }
+  .top { font:13px 'IBM Plex Mono',monospace; color:var(--mut); letter-spacing:.06em; text-transform:uppercase; display:flex; justify-content:space-between; gap:16px }
+  .top a { color:var(--mut); text-decoration:none }
+  h1 { font:600 clamp(36px,7vw,56px)/1.05 'Oswald',Impact,sans-serif; text-transform:uppercase; margin:28px 0 6px }
+  h2 { font:600 22px/1.2 'Oswald',Impact,sans-serif; text-transform:uppercase; margin:40px 0 8px; letter-spacing:.02em }
+  .date { color:var(--mut); font:13px 'IBM Plex Mono',monospace }
+  ul { padding-left:20px } li { margin:4px 0 }
+  section + section { border-top:1px solid var(--line); margin-top:56px; padding-top:8px }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/">Night Shift</a><span><a href="#en">EN</a> · <a href="#ru">RU</a></span></div>
+
+  <section id="en">
+    <h1>Privacy</h1>
+    <div class="date">Updated December 4, 2026</div>
+    <p>Night Shift is a single-player game. It has no accounts, no ads and no tracking across other apps or websites. Nothing is sold or shared for advertising.</p>
+
+    <h2>Anonymous statistics</h2>
+    <p>To see where players get stuck and what to fix, the game sends a few anonymous events: when a night starts, when it ends, when the game hits an error, and when you open the game's page from the end screen. Each event contains:</p>
+    <ul>
+      <li>a random number the game makes on first launch (not your name, Apple ID, advertising ID or device ID);</li>
+      <li>the night and how many times you were caught;</li>
+      <li>language, platform, game version, graphics chip, operating system, graphics quality setting and average frame rate;</li>
+      <li>error text, with file paths removed.</li>
+    </ul>
+    <p>Our server adds the country of the connection (for example "US"). The IP address and city are not stored. Events are kept in Google Firebase (Europe) and cannot be linked to you.</p>
+    <p>You can turn this off any time: Settings → Anonymous stats.</p>
+
+    <h2>Purchases and Game Center</h2>
+    <p>On iPhone and iPad the full week is unlocked with an in-app purchase. Payment is handled by Apple; we never see your card or Apple ID. Achievements go through Apple Game Center under Apple's own privacy policy.</p>
+
+    <h2>This website</h2>
+    <p>The site counts visits and download clicks: country, device type and the page you came from. No cookies, no IP addresses.</p>
+
+    <h2>Children</h2>
+    <p>The game is a horror game and is not made for children.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or a request about your data: <a href="https://github.com/dkapustn/night-shift/issues">open an issue on GitHub</a>.</p>
+  </section>
+
+  <section id="ru" lang="ru">
+    <h1>Конфиденциальность</h1>
+    <div class="date">Обновлено 4 декабря 2026</div>
+    <p>«Ночная смена» — одиночная игра. В ней нет аккаунтов, рекламы и слежки через другие приложения и сайты. Ничего не продаётся и не передаётся для рекламы.</p>
+
+    <h2>Анонимная статистика</h2>
+    <p>Чтобы видеть, где игроки застревают и что чинить, игра шлёт несколько анонимных событий: начало ночи, конец ночи, ошибку и переход на страницу игры с финального экрана. В каждом событии:</p>
+    <ul>
+      <li>случайный номер, который игра создаёт при первом запуске (не имя, не Apple ID, не рекламный и не номер устройства);</li>
+      <li>ночь и сколько раз поймали;</li>
+      <li>язык, платформа, версия игры, видеочип, система, качество графики в настройках и средняя частота кадров;</li>
+      <li>текст ошибки без путей к файлам.</li>
+    </ul>
+    <p>Наш сервер дописывает страну подключения (например, «RU»). IP-адрес и город не хранятся. События лежат в Google Firebase (Европа) и не связаны с тобой.</p>
+    <p>Выключить можно в любой момент: Настройки → Анонимная статистика.</p>
+
+    <h2>Покупки и Game Center</h2>
+    <p>На iPhone и iPad вся неделя открывается покупкой в приложении. Оплату ведёт Apple, мы не видим ни карты, ни Apple ID. Достижения идут через Apple Game Center по правилам Apple.</p>
+
+    <h2>Этот сайт</h2>
+    <p>Сайт считает заходы и нажатия «Скачать»: страна, тип устройства и откуда пришли. Без cookie и IP-адресов.</p>
+
+    <h2>Дети</h2>
+    <p>Это хоррор, он сделан не для детей.</p>
+
+    <h2>Связь</h2>
+    <p>Вопрос или просьба о данных: <a href="https://github.com/dkapustn/night-shift/issues">напиши на GitHub</a>.</p>
+  </section>
+</main>
+</body>
+</html>
