@@ -25,7 +25,7 @@ const T = {
     'fx.1b': 'EN · RU', 'fx.1': 'full voice acting', 'fx.2b': '7', 'fx.2': 'nights, 10 PM to 6 AM',
     'fx.3b': '2', 'fx.3': 'endings', 'fx.4b': 'Gamepad', 'fx.4': 'or mouse and keyboard',
     'exit.sign': 'EXIT', 'exit.h': 'Make it to the exit.', 'exit.sub': 'Free. Headphones recommended.',
-    'dl.win': '10 / 11 · 64-bit · 71 MB', 'dl.mac': 'Apple Silicon · 68 MB', 'dl.go': 'Download', 'dl.soon': 'Soon',
+    'dl.win': '10 / 11 · 64-bit · 72 MB', 'dl.mac': 'Apple Silicon · 68 MB', 'dl.go': 'Download', 'dl.soon': 'Soon',
     'dl.itch': 'Also on itch.io: pay what you want',
     'dl.smart': 'Windows may say “Windows protected your PC”: click More info, then Run anyway.',
     warn: 'Blood, gore, loud sudden sounds and flashing lights. 16+.',
@@ -33,7 +33,7 @@ const T = {
     foot: 'a game by kapopus', 'foot.top': 'Back to 10 PM ↑',
     days: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], hours: '10 PM – 6 AM',
     partner: n => `Partner: ${n} scan${n === 1 ? '' : 's'}`,
-    os: { win: 'Windows · 71 MB', mac: 'macOS · 68 MB', phone: 'for PC and Mac' },
+    os: { win: 'Windows · 72 MB', mac: 'macOS · 68 MB', phone: 'for PC and Mac' },
   },
   ru: {
     title: 'Ночная смена — хоррор на складе',
@@ -56,7 +56,7 @@ const T = {
     'fx.1b': 'RU · EN', 'fx.1': 'полная озвучка', 'fx.2b': '7', 'fx.2': 'ночей, с 22:00 до 06:00',
     'fx.3b': '2', 'fx.3': 'концовки', 'fx.4b': 'Геймпад', 'fx.4': 'или мышь и клавиатура',
     'exit.sign': 'ВЫХОД', 'exit.h': 'Дойди до выхода.', 'exit.sub': 'Бесплатно. Лучше в наушниках.',
-    'dl.win': '10 / 11 · 64 бит · 71 МБ', 'dl.mac': 'Apple Silicon · 68 МБ', 'dl.go': 'Скачать', 'dl.soon': 'Скоро',
+    'dl.win': '10 / 11 · 64 бит · 72 МБ', 'dl.mac': 'Apple Silicon · 68 МБ', 'dl.go': 'Скачать', 'dl.soon': 'Скоро',
     'dl.itch': 'Ещё на itch.io: заплати сколько хочешь',
     'dl.smart': 'Windows может написать «Система Windows защитила ваш компьютер»: нажми «Подробнее», потом «Выполнить в любом случае».',
     warn: 'Кровь, жестокие сцены, громкие резкие звуки и вспышки света. 16+.',
@@ -64,7 +64,7 @@ const T = {
     foot: 'игра kapopus', 'foot.top': 'Назад в 22:00 ↑',
     days: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'], hours: '22:00 – 06:00',
     partner: n => `Напарник: ${n} ${plural(n, 'скан', 'скана', 'сканов')}`,
-    os: { win: 'Windows · 71 МБ', mac: 'macOS · 68 МБ', phone: 'для ПК и Mac' },
+    os: { win: 'Windows · 72 МБ', mac: 'macOS · 68 МБ', phone: 'для ПК и Mac' },
   },
 };
 function plural(n, one, few, many) {
