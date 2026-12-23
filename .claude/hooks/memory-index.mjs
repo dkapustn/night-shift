@@ -20,49 +20,33 @@ const block = (t) => {
   return b >= 0 && e > b ? t.slice(b, e) : '';
 };
 
-// Что было в прошлый раз: итог последней сессии в этом проекте (вызовы mcp__ccd_turn__wrap_up в записях сессий на Маке).
-// Только в новой сессии и только там, где есть эти записи; за 300 мс, иначе без него.
+// Что было в прошлый раз: последний ход другой сессии этого проекта из вечного архива разговоров Мозга (только на Маке).
+// До 23.12.2026 строка бралась из вызовов wrap_up, но Claude Code перестал их писать, и она молча пропала.
+const LIMIT = 9300;   // вывод хука длиннее 10 000 знаков Claude Code прячет в файл и показывает только первые 2 КБ
 function lastRecap() {
   if (input.source && input.source !== 'startup') return '';
-  const started = Date.now();
-  const base = dir.replace(/\/\.claude\/worktrees\/.*$/, '');
-  const enc = (p) => p.replace(/[^a-zA-Z0-9]/g, '-');
-  const me = enc(base), up = enc(path.dirname(base));
-  const root = path.join(os.homedir(), '.claude', 'projects');
-  const files = [];
-  for (const folder of fs.readdirSync(root)) {
-    if (folder !== me && folder !== up && !folder.startsWith(me + '--claude-worktrees-')) continue;
-    const here = path.join(root, folder);
-    for (const f of fs.readdirSync(here)) {
-      if (!f.endsWith('.jsonl') || f === `${input.session_id}.jsonl`) continue;
-      const p = path.join(here, f);
-      try { files.push({ p, t: fs.statSync(p).mtimeMs }); } catch {}
-    }
-  }
-  files.sort((a, b) => b.t - a.t);
-  const fresh = Date.now() - 45 * 86400_000;
-  for (const { p, t } of files.slice(0, 40)) {
-    if (t < fresh || Date.now() - started > 300) break;
-    const fd = fs.openSync(p, 'r');
-    let text = '';
-    try {
-      const size = fs.fstatSync(fd).size, n = Math.min(size, 150_000);
-      const buf = Buffer.alloc(n);
-      fs.readSync(fd, buf, 0, n, size - n);
-      text = buf.toString('utf8');
-    } finally { fs.closeSync(fd); }
-    for (let at = text.lastIndexOf('"mcp__ccd_turn__wrap_up"'); at >= 0; at = text.lastIndexOf('"mcp__ccd_turn__wrap_up"', at - 1)) {
-      const from = text.lastIndexOf('\n', at) + 1;
-      const to = text.indexOf('\n', at);
-      let row;
-      try { row = JSON.parse(text.slice(from, to < 0 ? undefined : to)); } catch { continue; }
-      if (row.type !== 'assistant' || !(row.cwd === base || String(row.cwd || '').startsWith(base + '/'))) continue;
-      const part = (row.message?.content || []).find((c) => c.name === 'mcp__ccd_turn__wrap_up');
-      const recap = String(part?.input?.recap || '').replace(/\s+/g, ' ').trim();
-      if (!recap) continue;
-      const when = new Date(row.timestamp).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      return `В прошлый раз в этом проекте (${when}): ${recap}\n\n`;
-    }
+  const file = path.join(os.homedir(), 'Library', 'Application Support', 'Мозг', 'prompts', 'chats.jsonl');
+  if (!fs.existsSync(file)) return '';
+  const name = path.basename(dir.replace(/\/\.claude\/worktrees\/.*$/, ''));
+  const fd = fs.openSync(file, 'r');
+  let text = '';
+  try {
+    const size = fs.fstatSync(fd).size, n = Math.min(size, 600_000);
+    const buf = Buffer.alloc(n);
+    fs.readSync(fd, buf, 0, n, size - n);
+    text = buf.toString('utf8');
+  } finally { fs.closeSync(fd); }
+  const flat = (t, n) => {
+    const s = String(t || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`#]+/g, '').replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
+  };
+  for (const line of text.split('\n').reverse()) {
+    if (!line.includes(`"${name}"`)) continue;
+    let t;
+    try { t = JSON.parse(line); } catch { continue; }
+    if (t.project !== name || t.session === input.session_id || !t.a || Date.now() / 1000 - t.at > 14 * 86400) continue;
+    const when = new Date(t.at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return `В прошлый раз в этом проекте (${when}) Денис: «${flat(t.q, 160)}». Ответ: ${flat(t.a, 380)}\n\n`;
   }
   return '';
 }
@@ -92,7 +76,10 @@ try {
   const vault = path.join(os.homedir(), 'cabbage', 'Projects', 'brain-memory');
   const fam = JSON.parse(read(path.join(vault, '_system', 'families.json')));
   const base = path.basename(dir.replace(/\/\.claude\/worktrees\/.*$/, ''));
-  const mine = Object.keys(fam).filter((f) => fam[f].some((p) => p.toLowerCase() === base.toLowerCase()));
+  // Unity и сайт видно по самой папке: список отставал от новых и переименованных игр
+  const unity = fs.existsSync(path.join(dir, 'ProjectSettings', 'ProjectVersion.txt'));
+  const site = ['vercel.json', '.vercel', 'next.config.js', 'next.config.mjs', 'next.config.ts', 'vite.config.js', 'vite.config.ts'].some((f) => fs.existsSync(path.join(dir, f)));
+  const mine = Object.keys(fam).filter((f) => (f === 'Unity' && unity) || (f === 'Сайты' && site) || fam[f].some((p) => p.toLowerCase() === base.toLowerCase()));
   if (mine.length) {
     for (const f of fs.readdirSync(path.join(vault, 'global'))) {
       if (!f.endsWith('.md') || !f.includes(' · ')) continue;
@@ -106,13 +93,19 @@ try {
   }
 } catch {}
 if (!entries.length) { if (recap) process.stdout.write(recap); process.exit(0); }
-// важное сверху, внутри одной цифры порядок записей как в файле
-const shown = entries.map((e, i) => [e, i]).sort((a, b) => b[0].rank - a[0].rank || a[1] - b[1]).map(([e]) => `- ${e.title}`);
+// важное сверху, внутри одной цифры порядок записей как в файле; не влезло в предел — хвост неважного заменяет одна строка
+const sorted = entries.map((e, i) => [e, i]).sort((a, b) => b[0].rank - a[0].rank || a[1] - b[1])
+  .map(([e]) => `- ${e.title.length > 110 ? e.title.slice(0, 109).replace(/\s+\S*$/, '') + '…' : e.title}`);
 
 const name = path.basename(dir);
-process.stdout.write(recap +
+const head = recap +
   `Память проекта ${name}: ${entries.length} записей в .claude/memory.md — решения Дениса, запреты, грабли и их причины, которых нет в коде.\n` +
   'Перед работой над темой из оглавления прочитай запись целиком: инструмент brain (read) или сам файл. ' +
   'Тема не из оглавления, другой проект или общая память — brain (search). ' +
   'Новое решение, запрет или граблю — brain (write) или в .claude/memory.md до строки END:memory.\n\n' +
-  'Оглавление (важное сверху):\n' + shown.join('\n') + '\n');
+  'Оглавление (важное сверху):\n';
+let room = LIMIT - head.length - 120, n = 0;
+while (n < sorted.length && room - sorted[n].length - 1 >= 0) { room -= sorted[n].length + 1; n++; }
+const rest = sorted.length - n;
+process.stdout.write(head + sorted.slice(0, n).join('\n') + '\n' +
+  (rest ? `И ещё ${rest} записей поменьше важностью: по теме их найдёт brain (search), все названия — grep '^## ' .claude/memory.md\n` : ''));
