@@ -14,6 +14,15 @@ import path from 'node:path';
 let input = {};
 try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch {}
 const dir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+// Рабочая копия (git worktree) держит memory.md того дня, когда её завели, а brain пишет в главную папку: оглавление берём оттуда.
+// В облаке и в самой главной папке .git — папка, а не файл, там всё как было.
+const home = (() => {
+  try {
+    const m = /^gitdir: (.*)\/\.git\/worktrees\/[^/]+\s*$/.exec(fs.readFileSync(path.join(dir, '.git'), 'utf8'));
+    if (m && fs.existsSync(path.join(m[1], '.claude', 'memory.md'))) return m[1];
+  } catch {}
+  return dir;
+})();
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const block = (t) => {
   const b = t.indexOf('<!-- BEGIN:memory -->'), e = t.indexOf('<!-- END:memory -->', b + 1);
@@ -27,7 +36,7 @@ function lastRecap() {
   if (input.source && input.source !== 'startup') return '';
   const file = path.join(os.homedir(), 'Library', 'Application Support', 'Мозг', 'prompts', 'chats.jsonl');
   if (!fs.existsSync(file)) return '';
-  const name = path.basename(dir.replace(/\/\.claude\/worktrees\/.*$/, ''));
+  const name = path.basename(home.replace(/\/\.claude\/worktrees\/.*$/, ''));
   const fd = fs.openSync(file, 'r');
   let text = '';
   try {
@@ -55,7 +64,7 @@ try { recap = lastRecap(); } catch {}
 
 const entries = [];
 const seen = new Set();
-for (const text of [block(read(path.join(dir, '.claude', 'memory.md'))), block(read(path.join(dir, 'CLAUDE.md')))]) {
+for (const text of [block(read(path.join(home, '.claude', 'memory.md'))), block(read(path.join(home, 'CLAUDE.md')))]) {
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     if (!lines[i].startsWith('## ')) continue;
@@ -75,7 +84,7 @@ for (const text of [block(read(path.join(dir, '.claude', 'memory.md'))), block(r
 try {
   const vault = path.join(os.homedir(), 'cabbage', 'Projects', 'brain-memory');
   const fam = JSON.parse(read(path.join(vault, '_system', 'families.json')));
-  const base = path.basename(dir.replace(/\/\.claude\/worktrees\/.*$/, ''));
+  const base = path.basename(home.replace(/\/\.claude\/worktrees\/.*$/, ''));
   // Unity и сайт видно по самой папке: список отставал от новых и переименованных игр
   const unity = fs.existsSync(path.join(dir, 'ProjectSettings', 'ProjectVersion.txt'));
   const site = ['vercel.json', '.vercel', 'next.config.js', 'next.config.mjs', 'next.config.ts', 'vite.config.js', 'vite.config.ts'].some((f) => fs.existsSync(path.join(dir, f)));
@@ -97,7 +106,7 @@ if (!entries.length) { if (recap) process.stdout.write(recap); process.exit(0); 
 const sorted = entries.map((e, i) => [e, i]).sort((a, b) => b[0].rank - a[0].rank || a[1] - b[1])
   .map(([e]) => `- ${e.title.length > 110 ? e.title.slice(0, 109).replace(/\s+\S*$/, '') + '…' : e.title}`);
 
-const name = path.basename(dir);
+const name = path.basename(home);
 const head = recap +
   `Память проекта ${name}: ${entries.length} записей в .claude/memory.md — решения Дениса, запреты, грабли и их причины, которых нет в коде.\n` +
   'Перед работой над темой из оглавления прочитай запись целиком: инструмент brain (read) или сам файл. ' +
